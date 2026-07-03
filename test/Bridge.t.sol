@@ -203,12 +203,15 @@ contract BridgeTest is Test {
         arr[0] = a;
         arr[1] = b;
     }
-
+    
+    // 模拟链下验证人签名，把一跨链消息变成 bytes[] signatures
+    // 供 mitn/unlock 使用
     function _sign(BaseBridge bridge, BaseBridge.Message memory message, uint256[] memory signerPks)
         internal
         view
         returns (bytes[] memory signatures)
     {
+        // 计算消息摘要
         bytes32 digest = bridge.hashMessage(
             BaseBridge.Message({
                 nonce: message.nonce,
@@ -220,7 +223,9 @@ contract BridgeTest is Test {
                 amount: message.amount
             })
         );
+        // 按签名人数创建数组
         signatures = new bytes[](signerPks.length);
+        // 循环用每个私钥签同一个 digest
         for (uint256 i = 0; i < signerPks.length; i++) {
             (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPks[i], digest);
             signatures[i] = abi.encodePacked(r, s, v);
