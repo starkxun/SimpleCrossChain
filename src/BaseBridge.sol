@@ -72,7 +72,7 @@ abstract contract BaseBridge is Ownable, EIP712 {
         validatorCount -= 1;
         emit ValidatorRemoved(validator);
         // 移除验证人后要检查 threshold 是否仍然可达，避免桥被"锁死"
-        if (threshold > validatorCount) revert ThresholdTooHigh();
+        if (threshold > validatorCount) revert ThresholdTooHigh();  // q - 这里没有具体例子，没明白 a - 移除验证人后需要满足数量不低于最少要求人数
     }
 
     function setThreshold(uint256 newThreshold) external onlyOwner {
